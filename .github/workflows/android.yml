@@ -54,7 +54,9 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          # Retry: the library servers sometimes answer "too many requests".
+          for i in 1 2 3; do ./gradlew assembleDebug --no-daemon && exit 0; echo "Build attempt $i failed, retrying in 60s"; sleep 60; done
+          exit 1
 
       - name: Name the APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk SwingersGolf.apk
