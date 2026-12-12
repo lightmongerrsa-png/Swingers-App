@@ -1,0 +1,21 @@
+rules_version = '2';
+// Paste this into Firebase console -> Firestore Database -> Rules, then Publish.
+// If you change adminEmail in www/firebase-config.js, change it here too.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.email == 'admin@swingers.golf'; }
+
+    // Scores: anyone logged in with the player or admin code can enter them.
+    match /scores/{id} {
+      allow read, write: if signedIn();
+    }
+
+    // Courses, players, teams, events, settings: everyone logged in can read,
+    // only the admin login can change them.
+    match /{collection}/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin() && collection != 'scores';
+    }
+  }
+}
