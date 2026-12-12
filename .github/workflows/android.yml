@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build apps
 
 on:
   push:
@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   apk:
+    name: Android APK
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -60,14 +61,65 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: SwingersGolf-apk
+          name: android
           path: SwingersGolf.apk
 
-      - name: Publish download on the Releases page
-        uses: softprops/action-gh-release@v2
+  windows:
+    name: Windows desktop app
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install and copy Firebase files
+        run: |
+          npm install
+          npm run build
+
+      - name: Put the app inside the desktop shell
+        shell: bash
+        run: cp -r www desktop/www
+
+      - name: Build installer
+        working-directory: desktop
+        shell: bash
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          npm install
+          npm version "1.${{ github.run_number }}.0" --no-git-tag-version
+          npm run dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            desktop/dist/SwingersGolf-Setup.exe
+            desktop/dist/SwingersGolf-Portable.exe
+
+  release:
+    name: Publish on the Releases page
+    needs: [apk, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: Swingers Golf 1.${{ github.run_number }}
-          body: Download SwingersGolf.apk on an Android phone and open it to install or update.
-          files: SwingersGolf.apk
+          body: |
+            **Android phone:** download `SwingersGolf.apk` on the phone and open it to install or update.
+            **Windows computer:** download `SwingersGolf-Setup.exe` and run it (adds Start menu and desktop shortcuts). `SwingersGolf-Portable.exe` runs without installing.
+            Windows may show "Windows protected your PC" because the app isn't from the Microsoft Store: click **More info → Run anyway**.
+          files: |
+            out/SwingersGolf.apk
+            out/SwingersGolf-Setup.exe
+            out/SwingersGolf-Portable.exe
           make_latest: true

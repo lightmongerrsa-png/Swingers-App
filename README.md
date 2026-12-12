@@ -3,6 +3,7 @@
 Live Stableford scoring for the Swingers golf group. One scorer per four-ball enters gross scores; the app works out handicap strokes and points, and every phone sees the leaderboard update live.
 
 - **Android app (.APK):** built automatically by GitHub every time `main` changes. Download it from the [Releases page](../../releases/latest).
+- **Windows desktop app:** `SwingersGolf-Setup.exe` on the same Releases page. It's the same app in its own window, handy for admin work on a laptop.
 - **Admin website:** the same app, published by GitHub Pages, for importing courses and players, making teams, drawing four-balls and closing rounds.
 - **Server:** [Firebase](https://firebase.google.com) (Google). It stores the data and pushes live updates. The free "Spark" plan is plenty for a golf group, and there is no server for you to run.
 
@@ -74,7 +75,8 @@ Change the passwords of the two users in Firebase → Authentication. The new co
 | `www/firebase-config.js` | Your Firebase connection settings |
 | `firestore.rules` | Server security rules: players write scores, only the admin login changes everything else |
 | `assets/` | App icon and splash screen |
-| `.github/workflows/android.yml` | Builds the APK and publishes it on Releases |
+| `.github/workflows/android.yml` | Builds the APK and the Windows app and publishes both on Releases |
+| `desktop/` | Windows desktop app (Electron) |
 | `.github/workflows/admin-site.yml` | Publishes the admin website |
 | `signing/debug.keystore` | Fixed signing key so updates install over the old app |
 

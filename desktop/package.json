@@ -1,0 +1,39 @@
+{
+  "name": "swingers-golf-desktop",
+  "productName": "Swingers Golf",
+  "version": "1.0.0",
+  "description": "Swingers Golf scoring and admin for Windows",
+  "author": "Swingers Golf",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "electron": "36.9.5",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "za.co.swingers.golf.desktop",
+    "productName": "Swingers Golf",
+    "files": ["main.js", "icon.png", "www/**/*"],
+    "directories": { "output": "dist" },
+    "win": {
+      "target": ["nsis", "portable"],
+      "icon": "icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Swingers Golf",
+      "artifactName": "SwingersGolf-Setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "SwingersGolf-Portable.${ext}"
+    }
+  }
+}
